@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions
+        xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+        xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+        xmlns:xs="http://www.w3.org/2001/XMLSchema"
+        xmlns:tns="http://vacation.org/validation"
+        targetNamespace="http://vacation.org/validation">
+
+    <wsdl:types>
+        <xs:schema targetNamespace="http://vacation.org/validation">
+            <xs:import schemaLocation="validation.xsd"
+                       namespace="http://vacation.org/validation"/>
+        </xs:schema>
+    </wsdl:types>
+
+    <wsdl:message name="ValidateVacationRequestMsg">
+        <wsdl:part element="tns:VacationValidationRequest" name="parameters"/>
+    </wsdl:message>
+
+    <wsdl:message name="ValidateVacationResponseMsg">
+        <wsdl:part element="tns:VacationValidationResponse" name="parameters"/>
+    </wsdl:message>
+
+    <wsdl:message name="ValidationFaultMsg">
+        <wsdl:part element="tns:ValidationFault" name="fault"/>
+    </wsdl:message>
+
+    <!-- PORT TYPE -->
+    <wsdl:portType name="VacationValidationPortType">
+        <wsdl:operation name="validateVacation">
+            <wsdl:input message="tns:ValidateVacationRequestMsg"/>
+            <wsdl:output message="tns:ValidateVacationResponseMsg"/>
+            <wsdl:fault name="validationFault" message="tns:ValidationFaultMsg"/>
+        </wsdl:operation>
+    </wsdl:portType>
+
+    <wsdl:binding name="VacationValidationSOAP" type="tns:VacationValidationPortType">
+        <soap:binding style="document"
+                      transport="http://schemas.xmlsoap.org/soap/http"/>
+
+        <wsdl:operation name="validateVacation">
+            <soap:operation soapAction="http://vacation.org/validation/validateVacation"/>
+            <wsdl:input>
+                <soap:body use="literal"/>
+            </wsdl:input>
+            <wsdl:output>
+                <soap:body use="literal"/>
+            </wsdl:output>
+            <wsdl:fault name="validationFault">
+                <soap:fault name="validationFault" use="literal"/>
+            </wsdl:fault>
+        </wsdl:operation>
+    </wsdl:binding>
+
+    <wsdl:service name="VacationValidationService">
+        <wsdl:port name="VacationValidationPort"
+                   binding="tns:VacationValidationSOAP">
+            <soap:address location="http://localhost:8085/soap-api/service/validation"/>
+        </wsdl:port>
+    </wsdl:service>
+
+</wsdl:definitions>

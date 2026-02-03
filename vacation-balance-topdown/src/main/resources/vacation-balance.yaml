@@ -1,0 +1,101 @@
+openapi: 3.0.3
+info:
+  title: Vacation Balance API
+  description: API do sprawdzania salda urlopowego (TOP-DOWN)
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8087
+
+paths:
+  /balance/{employeeId}:
+    get:
+      summary: Pobierz saldo urlopowe
+      operationId: getBalance
+      tags:
+        - Vacation Balance
+      parameters:
+        - name: employeeId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID pracownika
+          example: EMP001
+      responses:
+        '200':
+          description: Saldo pobrane pomyślnie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BalanceResponse'
+        '400':
+          description: Błąd
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /balance/{employeeId}/update:
+    post:
+      summary: Aktualizuj saldo urlopowe
+      operationId: updateBalance
+      tags:
+        - Vacation Balance
+      parameters:
+        - name: employeeId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateBalanceRequest'
+      responses:
+        '200':
+          description: Saldo zaktualizowane
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BalanceResponse'
+        '400':
+          description: Błąd
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    BalanceResponse:
+      type: object
+      properties:
+        employeeId:
+          type: string
+        employeeName:
+          type: string
+        totalDays:
+          type: integer
+        usedDays:
+          type: integer
+        remainingDays:
+          type: integer
+
+    UpdateBalanceRequest:
+      type: object
+      properties:
+        daysToAdd:
+          type: integer
+        reason:
+          type: string
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
